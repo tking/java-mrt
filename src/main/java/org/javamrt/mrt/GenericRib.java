@@ -6,16 +6,55 @@
 
 package org.javamrt.mrt;
 
+import java.net.InetAddress;
+
 /**
- * Placeholder for unimplemented TABLE_DUMP_V2 RIB_GENERIC records.
+ * Represents a TABLE_DUMP_V2 RIB_GENERIC or RIB_GENERIC_ADDPATH entry (RFC 6396 / RFC 8050).
  */
-public class GenericRib extends MRTRecord {
+public class GenericRib extends TableDumpv2 {
+	private final int afi;
+
 	public GenericRib() {
-		super();
+		super(0, 0, null, 0L, null, null, null, 0);
+		this.afi = 0;
+	}
+
+	protected GenericRib(int view,
+			int sequence,
+			int afi,
+			int safi,
+			Prefix prefix,
+			long origTime,
+			InetAddress peer,
+			AS peerAs,
+			Attributes attributes) {
+		this(view, sequence, afi, safi, prefix, origTime, peer, peerAs, attributes,
+				(prefix instanceof Nlri nlri) ? nlri.getPathId() : -1L);
+	}
+
+	protected GenericRib(int view,
+			int sequence,
+			int afi,
+			int safi,
+			Prefix prefix,
+			long origTime,
+			InetAddress peer,
+			AS peerAs,
+			Attributes attributes,
+			long pathId) {
+		super(view, sequence, prefix, origTime, peer, peerAs, attributes, safi, pathId);
+		this.afi = afi;
+	}
+
+	public int getAfi() {
+		return afi;
 	}
 
 	@Override
 	public String toString() {
-		return "TODO: genericRIB.toString()";
+		if (prefix == null) {
+			return "GENERIC_RIB|uninitialized";
+		}
+		return super.toString();
 	}
 }

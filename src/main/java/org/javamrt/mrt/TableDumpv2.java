@@ -22,7 +22,31 @@ public class TableDumpv2 extends TableDump {
 			InetAddress peer,
 			AS peerAs,
 			Attributes attributes) {
-		super(view, sequence, prefix, origTime, peer, peerAs, attributes);
+		this(view, sequence, prefix, origTime, peer, peerAs, attributes, MRTConstants.SAFI_UNICAST);
+	}
+
+	protected TableDumpv2(int view,
+			int sequence,
+			Prefix prefix,
+			long origTime,
+			InetAddress peer,
+			AS peerAs,
+			Attributes attributes,
+			int safi) {
+		super(view, sequence, prefix, origTime, peer, peerAs, attributes, safi);
+		this.type = "TABLE_DUMP2";
+	}
+
+	protected TableDumpv2(int view,
+			int sequence,
+			Prefix prefix,
+			long origTime,
+			InetAddress peer,
+			AS peerAs,
+			Attributes attributes,
+			int safi,
+			long pathId) {
+		super(view, sequence, prefix, origTime, peer, peerAs, attributes, safi, pathId);
 		this.type = "TABLE_DUMP2";
 	}
 

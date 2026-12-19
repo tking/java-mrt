@@ -30,6 +30,8 @@ public class TableDump extends MRTRecord {
 
 	protected int view;
 	protected int sequence;
+	protected int safi = MRTConstants.SAFI_UNICAST;
+	protected long pathId = -1L;
 
 	protected String type = "TABLE_DUMP";
 
@@ -40,6 +42,30 @@ public class TableDump extends MRTRecord {
 			InetAddress peer,
 			AS peerAs,
 			Attributes attributes) {
+		this(view, sequence, prefix, origTime, peer, peerAs, attributes, MRTConstants.SAFI_UNICAST);
+	}
+
+	protected TableDump(int view,
+			int sequence,
+			Prefix prefix,
+			long origTime,
+			InetAddress peer,
+			AS peerAs,
+			Attributes attributes,
+			int safi) {
+		this(view, sequence, prefix, origTime, peer, peerAs, attributes, safi,
+				(prefix instanceof Nlri nlri) ? nlri.getPathId() : -1L);
+	}
+
+	protected TableDump(int view,
+			int sequence,
+			Prefix prefix,
+			long origTime,
+			InetAddress peer,
+			AS peerAs,
+			Attributes attributes,
+			int safi,
+			long pathId) {
 		this.view = view;
 		this.sequence = sequence;
 		this.prefix = prefix;
@@ -47,6 +73,8 @@ public class TableDump extends MRTRecord {
 		this.Peer = peer;
 		this.PeerAS = peerAs;
 		this.attributes = attributes;
+		this.safi = safi;
+		this.pathId = pathId;
 		setAsPath();
 	}
 
@@ -116,6 +144,19 @@ public class TableDump extends MRTRecord {
 		return this.prefix;
 	}
 
+	@Override
+	public long getPathId() {
+		return this.pathId;
+	}
+
+	public int getSafi() {
+		return this.safi;
+	}
+
+	public boolean isMulticast() {
+		return this.safi == MRTConstants.SAFI_MULTICAST;
+	}
+
 	public Date getOrigTime() {
 		return new Date(this.origTime * 1000L);
 	}
@@ -153,8 +194,11 @@ public class TableDump extends MRTRecord {
 		if (this.PeerAS != null) {
 			sb.append(this.PeerAS);
 		}
-		sb.append('|').append(this.prefix)
-				.append('|').append(this.attributes);
+		sb.append('|').append(this.prefix);
+		if (this.pathId != -1L && !(this.prefix instanceof Nlri nlri && nlri.hasPathId())) {
+			sb.append(':').append(this.pathId);
+		}
+		sb.append('|').append(this.attributes);
 		dumpString = sb.toString();
 		return dumpString;
 	}
